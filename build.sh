@@ -22,6 +22,7 @@ FILES=(
     sql/05_security.sql     # roles and privileges                (Final)
     sql/06_seed.sql         # sample data for 2026
     sql/07_indexes.sql      # indexes                             (Final)
+    sql/08_view_demo.sql    # WITH CHECK OPTION demo (changes nothing)
 )
 
 start=$(date +%s)
