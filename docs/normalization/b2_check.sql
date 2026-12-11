@@ -1,7 +1,8 @@
 -- Part B2 — legacy_sales: 1NF fix, FD check on sample data, BCNF decomposition,
 -- lossless check (EXCEPT ALL in both directions).
 -- Self-contained: runs in its own schema m1_b2 and is NOT part of build.sh.
--- Run:  psql -v ON_ERROR_STOP=1 -d <db> -f docs/normalization/b2_check.sql
+-- Run in psql:   psql -v ON_ERROR_STOP=1 -d <db> -f docs/normalization/b2_check.sql
+-- Run in pgAdmin: Query Tool > Open File > F5 (runs all); then select one "-- CHECK" query and press F5 to see its result.
 
 DROP SCHEMA IF EXISTS m1_b2 CASCADE;
 CREATE SCHEMA m1_b2;
@@ -48,11 +49,11 @@ FROM legacy_raw
 CROSS JOIN LATERAL unnest(string_to_array(seats, ',')) AS s;
 ALTER TABLE legacy_sales ADD PRIMARY KEY (order_no, seat_code);   -- the only candidate key
 
-\echo '1NF rows (expected 17 = 3+1+2+1+2+2+1+1+4 seats):'
+-- CHECK: 1NF rows (expected 17 = 3+1+2+1+2+2+1+1+4 seats):
 SELECT count(*) AS legacy_sales_rows FROM legacy_sales;
 
 -- 2. The given FDs hold on the sample (every query must return 0 rows).
-\echo 'FD violations (expected 0 rows each):'
+-- CHECK: FD violations (expected 0 rows each):
 SELECT 'order_no' AS lhs, order_no::text FROM legacy_sales GROUP BY order_no
   HAVING count(DISTINCT (order_date, customer_email, performance_code)) > 1
 UNION ALL
@@ -95,7 +96,7 @@ INSERT INTO sales_order SELECT DISTINCT order_no, order_date, customer_email, pe
 INSERT INTO order_seat  SELECT order_no, seat_code, category_code, paid_price FROM legacy_sales;
 
 -- 4. Lossless check: natural join of all pieces versus the 1NF table, EXCEPT ALL both ways.
-\echo 'Lossless check (expected 0 rows):'
+-- CHECK: Lossless check (expected 0 rows):
 WITH rebuilt AS (
     SELECT o.order_no, o.order_date, c.customer_email, c.customer_name, c.customer_city,
            p.performance_code, p.performance_start, e.event_code, e.event_title, e.organizer_name,
@@ -117,7 +118,7 @@ WITH rebuilt AS (
 UNION ALL
 (SELECT 'spurious after join', * FROM (SELECT * FROM rebuilt EXCEPT ALL SELECT * FROM original) b);
 
-\echo 'Row counts of the decomposition:'
+-- CHECK: Row counts of the decomposition:
 SELECT 'customer' t, count(*) FROM customer UNION ALL SELECT 'event', count(*) FROM event
 UNION ALL SELECT 'hall', count(*) FROM hall UNION ALL SELECT 'category', count(*) FROM category
 UNION ALL SELECT 'performance', count(*) FROM performance UNION ALL SELECT 'sales_order', count(*) FROM sales_order
@@ -125,7 +126,7 @@ UNION ALL SELECT 'order_seat', count(*) FROM order_seat;
 
 -- 5. Extra question: in the new schema the price depends on the performance, not on the
 -- category alone. Two performances of the same event charge different CAT1 prices:
-\echo 'Extra question: category_code -> list_price breaks with per-performance price lists (expected 1 row):'
+-- CHECK: Extra question: category_code -> list_price breaks with per-performance price lists (expected 1 row):
 WITH price_list(performance_code, category_code, price) AS (
     VALUES ('P-HAM-0314','CAT1',650.00), ('P-HAM-0315','CAT1',720.00),   -- premiere vs. weekend
            ('P-HAM-0314','VIP',1200.00), ('P-HAM-0315','VIP',1200.00)
@@ -133,4 +134,3 @@ WITH price_list(performance_code, category_code, price) AS (
 SELECT category_code, count(DISTINCT price) AS distinct_prices
 FROM price_list GROUP BY category_code HAVING count(DISTINCT price) > 1;
 
-RESET search_path;

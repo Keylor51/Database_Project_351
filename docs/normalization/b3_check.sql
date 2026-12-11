@@ -5,6 +5,7 @@
 --       (b) the BCNF decomposition enforces F2 by a key but loses F1,
 --       (c) the fix we use: keep the 3NF table + an usher table + composite FK (both FDs declarative).
 -- Self-contained, schema m1_b3, NOT part of build.sh.
+-- pgAdmin: Query Tool > Open File > F5; PASS/FAIL lines appear in the Messages tab.
 
 DROP SCHEMA IF EXISTS m1_b3 CASCADE;
 CREATE SCHEMA m1_b3;
@@ -20,7 +21,7 @@ CREATE TABLE usher_assignment (
 );
 INSERT INTO usher_assignment VALUES ('P1','STALLS',7), ('P1','BALCONY',8), ('P2','STALLS',7);
 
-\echo '(a) F2 violation is accepted by the 3NF table (redundancy anomaly):'
+-- CHECK: (a) F2 violation is accepted by the 3NF table (redundancy anomaly):
 INSERT INTO usher_assignment VALUES ('P3','BALCONY',7);          -- usher 7 now in two sections!
 SELECT usher_id, count(DISTINCT section_code) AS sections FROM usher_assignment
 GROUP BY usher_id HAVING count(DISTINCT section_code) > 1;
@@ -33,14 +34,14 @@ CREATE TABLE usher_perf (performance_code text, usher_id int REFERENCES usher,
 INSERT INTO usher SELECT DISTINCT usher_id, section_code FROM usher_assignment;
 INSERT INTO usher_perf SELECT performance_code, usher_id FROM usher_assignment;
 
-\echo '(b) lossless: join equals the original (expected 0 rows):'
+-- CHECK: (b) lossless: join equals the original (expected 0 rows):
 (SELECT * FROM usher_assignment
  EXCEPT ALL SELECT p.performance_code, u.section_code, p.usher_id FROM usher_perf p JOIN usher u USING (usher_id))
 UNION ALL
 (SELECT p.performance_code, u.section_code, p.usher_id FROM usher_perf p JOIN usher u USING (usher_id)
  EXCEPT ALL SELECT * FROM usher_assignment);
 
-\echo '(b) F1 is lost: a second STALLS usher for P1 is accepted (expected 1 row showing 2 ushers):'
+-- CHECK: (b) F1 is lost: a second STALLS usher for P1 is accepted (expected 1 row showing 2 ushers):
 INSERT INTO usher VALUES (9, 'STALLS');
 INSERT INTO usher_perf VALUES ('P1', 9);                          -- no table can reject this
 SELECT p.performance_code, u.section_code, count(*) AS ushers
@@ -55,7 +56,7 @@ ALTER TABLE usher ADD UNIQUE (usher_id, section_code);
 ALTER TABLE usher_assignment
     ADD FOREIGN KEY (usher_id, section_code) REFERENCES usher (usher_id, section_code);
 
-\echo '(c) both violations are now rejected:'
+-- CHECK: (c) both violations are now rejected:
 DO $$
 BEGIN
     BEGIN
@@ -72,4 +73,3 @@ BEGIN
     END;
 END $$;
 
-RESET search_path;
