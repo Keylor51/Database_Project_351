@@ -36,6 +36,10 @@ Rebuild the ER diagram and the M1 report: `bash docs/build_m1_report.sh`
 | Sample data for 2026 (generated) | `sql/06_seed.sql` |
 | Data generator (deterministic, Python 3) | `tools/gen_seed.py` |
 | Data checks: volumes + consistency, every row must say PASS | `tools/check_seed.sql` |
+| Five required views + updatable view `v_marketing_promo_codes` WITH CHECK OPTION | `sql/04_views.sql` |
+| Demonstration of an update/insert rejected by WITH CHECK OPTION (changes nothing) | `sql/08_view_demo.sql` |
+| The 20 queries (Q3 twice: LEFT JOIN and NOT EXISTS), each with question + expected rows | `sql/10_queries.sql` |
+| Row-count check of the queries against their comments | `tools/check_queries.py` |
 
 ### Sample data
 
@@ -80,6 +84,19 @@ and skips files that do not exist yet. It can be run again at any time; it rebui
   `./build.sh ladin_tickets`.
 * **pgAdmin only:** open a Query Tool on the database, then open and run (F5) the files in the
   same order: `sql/00_reset.sql`, `sql/01_schema.sql`, … Afterwards refresh *Schemas → ticket*.
+
+## Views and queries
+
+```bash
+psql -d ladin_tickets -f sql/10_queries.sql          # runs all 20 queries
+python3 tools/check_queries.py ladin_tickets         # each query's row count = its "Expected rows" comment
+```
+
+In pgAdmin: open `sql/10_queries.sql` in the Query Tool, select one query (from its `-- Qn.`
+comment to the `;`) and press F5. The view demo prints its PASS lines in the Messages tab.
+
+Definitions used by the views and queries: a ticket is **sold** when its booking is CONFIRMED or
+CHECKED_IN; **ticket revenue** of a booking = subtotal − discount (without service fee and VAT).
 
 ## Tests, concurrency
 
