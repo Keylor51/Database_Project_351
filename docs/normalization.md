@@ -268,7 +268,7 @@ BCNF decomposition does not always exist, while 3NF can always preserve dependen
    up the new usher's section in USHER, then reject the row if the same performance already has
    another usher in that section. Under concurrency the check needs a lock (e.g. lock the
    performance row `FOR UPDATE`), or two inserts could both pass.
-2. **Our choice for the implementation: keep the 3NF relation and make both FDs declarative.**
+2. **Better when both FDs are real rules: keep the 3NF relation and make both FDs declarative.**
    * F1 is the primary key `(performance_id, section_id)`.
    * The second candidate key gets `UNIQUE (performance_id, staff_id)`.
    * F2 is enforced by an extra table `usher(usher_id PK, section_id)` with
@@ -284,5 +284,14 @@ NOTICE:  PASS: F2 violation rejected (usher 7 works in STALLS)
 NOTICE:  PASS: F1 violation rejected (P1/STALLS already has an usher)
 ```
 
-In the full Ladin schema the section must also belong to the performance's hall. That is checked by
-the usher-assignment trigger or procedure, because it crosses two tables.
+### What the Ladin schema actually does
+
+F2 holds in the B3 exercise, but it is **not a business rule of Ladin Tickets**. Query 14 asks for
+"ushers who have been assigned to every section of a given hall", so an usher does work in
+several sections, at different performances. The implemented table is therefore
+`usher_assignment(performance_id, section_id, staff_id)` with
+`PRIMARY KEY (performance_id, section_id)` (F1: one usher per section of a performance) and
+`UNIQUE (performance_id, staff_id)` (an usher covers one section per performance). Its only
+non-trivial FDs have a candidate key as determinant, so **it is in BCNF** and no FD is lost.
+The section must also belong to the performance's hall. That is checked by the usher-assignment
+trigger or procedure, because it crosses two tables.
