@@ -24,16 +24,30 @@ SET search_path = ticket;
 -- ---------------------------------------------------------------------------------------------
 -- Roles
 -- ---------------------------------------------------------------------------------------------
-CREATE ROLE ticket_admin      NOLOGIN;
-CREATE ROLE box_office_clerk  NOLOGIN;
-CREATE ROLE door_staff        NOLOGIN;
-CREATE ROLE event_planner     NOLOGIN;
-CREATE ROLE finance_officer   NOLOGIN;
-CREATE ROLE marketing_officer NOLOGIN;
-CREATE ROLE auditor           NOLOGIN;
-
-CREATE ROLE demo_clerk LOGIN PASSWORD 'demo_clerk_2026' IN ROLE box_office_clerk;
-CREATE ROLE demo_door  LOGIN PASSWORD 'demo_door_2026'  IN ROLE door_staff;
+-- Roles belong to the whole server; 00_reset.sql drops them unless another database still uses
+-- them. So they are created when missing, and their settings are (re)applied either way.
+DO $$
+DECLARE
+    r text;
+BEGIN
+    FOREACH r IN ARRAY ARRAY['ticket_admin', 'box_office_clerk', 'door_staff', 'event_planner',
+                             'finance_officer', 'marketing_officer', 'auditor'] LOOP
+        IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = r) THEN
+            EXECUTE format('CREATE ROLE %I NOLOGIN', r);
+        END IF;
+        EXECUTE format('ALTER ROLE %I NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS', r);
+    END LOOP;
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'demo_clerk') THEN
+        CREATE ROLE demo_clerk LOGIN;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'demo_door') THEN
+        CREATE ROLE demo_door LOGIN;
+    END IF;
+END $$;
+ALTER ROLE demo_clerk LOGIN PASSWORD 'demo_clerk_2026';
+ALTER ROLE demo_door  LOGIN PASSWORD 'demo_door_2026';
+GRANT box_office_clerk TO demo_clerk;
+GRANT door_staff       TO demo_door;
 
 DO $$
 BEGIN

@@ -17,9 +17,15 @@ BEGIN
         'finance_officer', 'marketing_officer', 'auditor']
     LOOP
         IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = r) THEN
-            -- remove privileges the role still holds in this database (e.g. CONNECT)
+            -- remove what the role owns or was granted in THIS database (e.g. CONNECT)
             EXECUTE format('DROP OWNED BY %I', r);
-            EXECUTE format('DROP ROLE %I', r);
+            BEGIN
+                EXECUTE format('DROP ROLE %I', r);
+            EXCEPTION WHEN dependent_objects_still_exist THEN
+                -- Roles belong to the whole server. If another database (e.g. a copy made by
+                -- perf/run_explain.sh) still uses the role, it is kept; 05_security.sql reuses it.
+                RAISE NOTICE 'role % is still used in another database, kept', r;
+            END;
         END IF;
     END LOOP;
 END $$;
