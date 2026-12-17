@@ -83,13 +83,13 @@ that is never updated.
    are both candidate keys. We chose (performance_id, section_id) as PK, because the seat map and
    query 9 look up "who covers this section". The other key is UNIQUE. The ER attribute `section`
    is mapped to an FK to section. That the section belongs to the performance's hall crosses
-   tables, so it is checked by trigger/procedure (Final).
+   tables, so it is checked by the trigger `trg_usher_assignment_check`.
 3. **Specialization: class-table mapping with a typed composite FK.** `event` carries the
    discriminator `kind` and `UNIQUE (event_id, kind)`. Each subtype stores a fixed `kind` (DEFAULT
    + CHECK) and references `event (event_id, kind)`. That makes the subtypes **disjoint**
    declaratively: a THEATRE event cannot get a concert row (the FK fails).
-   **Totality** (every event has its subtype row) cannot be expressed by a FK. It will be checked
-   by a deferred constraint trigger (Final). The comparison with the single-table alternative is
+   **Totality** (every event has its subtype row) cannot be expressed by a FK. It is checked
+   by the deferred constraint trigger `trg_event_subtype`. The comparison with the single-table alternative is
    in `docs/er_notes.md`.
 4. **Stored balances.**
    * `performance.seats_remaining` duplicates "number of AVAILABLE rows in seat_status". The

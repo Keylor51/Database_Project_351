@@ -105,7 +105,7 @@ delivery of tickets, seat-map graphics.
 
 ## 5. Business rules and where they are enforced
 
-Planned enforcement for the implementation (M2/Final). "Trigger 1–4" are the four required triggers.
+Written for Milestone 1. The implemented objects, with their exact names, are listed in docs/REPORT.md §6. "Trigger 1–4" are the four required triggers.
 
 | # | Rule (short) | Enforced by |
 |---|---|---|
