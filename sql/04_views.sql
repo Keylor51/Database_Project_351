@@ -101,6 +101,15 @@ SELECT o.organizer_id,
        (SELECT count(*) FROM event e WHERE e.organizer_id = o.organizer_id) AS events
 FROM organizer o;
 
+-- Audit log for the auditor: BR12 also covers old/new contract terms written to the audit log,
+-- so the confidential keys are removed from organizer rows (who, when and which organizer stay).
+CREATE VIEW v_audit_log AS
+SELECT audit_id, table_name, operation, row_key,
+       CASE WHEN table_name = 'organizer' THEN old_value - 'commission_rate' - 'contract_fee' ELSE old_value END AS old_value,
+       CASE WHEN table_name = 'organizer' THEN new_value - 'commission_rate' - 'contract_fee' ELSE new_value END AS new_value,
+       changed_by, changed_at
+FROM audit_log;
+
 -- Updatable view WITH CHECK OPTION for the marketing officers: they manage promo codes, but may
 -- only create or change codes with a discount of at most 30 %. A bigger discount needs an
 -- administrator working on the table itself. The view is simple (one table, no aggregates),
