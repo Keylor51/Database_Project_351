@@ -12,41 +12,41 @@ DROP INDEX
 
                                                 QUERY PLAN                                                
 ----------------------------------------------------------------------------------------------------------
- WindowAgg (actual time=12.131..13.421 rows=729 loops=1)
-   Buffers: shared hit=3979
-   ->  Gather Merge (actual time=12.116..13.196 rows=729 loops=1)
+ WindowAgg (actual time=12.758..15.560 rows=729 loops=1)
+   Buffers: shared hit=3978
+   ->  Gather Merge (actual time=12.734..15.325 rows=729 loops=1)
          Workers Planned: 2
          Workers Launched: 2
-         Buffers: shared hit=3979
-         ->  Sort (actual time=9.116..9.125 rows=243 loops=3)
+         Buffers: shared hit=3978
+         ->  Sort (actual time=9.045..9.056 rows=243 loops=3)
                Sort Key: changed_at, history_id
                Sort Method: quicksort  Memory: 62kB
-               Buffers: shared hit=3979
-               Worker 0:  Sort Method: quicksort  Memory: 29kB
-               Worker 1:  Sort Method: quicksort  Memory: 25kB
-               ->  Parallel Seq Scan on seat_status_history h (actual time=3.395..9.019 rows=243 loops=3)
+               Buffers: shared hit=3978
+               Worker 0:  Sort Method: quicksort  Memory: 25kB
+               Worker 1:  Sort Method: quicksort  Memory: 29kB
+               ->  Parallel Seq Scan on seat_status_history h (actual time=2.217..8.929 rows=243 loops=3)
                      Filter: (performance_id = 22)
                      Rows Removed by Filter: 114523
-                     Buffers: shared hit=3883
+                     Buffers: shared hit=3884
  Planning:
    Buffers: shared hit=44
- Planning Time: 0.177 ms
- Execution Time: 13.476 ms
+ Planning Time: 0.199 ms
+ Execution Time: 15.625 ms
 (20 rows)
 
 ROLLBACK
 --- AFTER
                                                      QUERY PLAN                                                      
 ---------------------------------------------------------------------------------------------------------------------
- WindowAgg (actual time=0.022..0.415 rows=729 loops=1)
+ WindowAgg (actual time=0.024..0.421 rows=729 loops=1)
    Buffers: shared hit=69
-   ->  Index Scan using ix_ssh_performance_time on seat_status_history h (actual time=0.014..0.170 rows=729 loops=1)
+   ->  Index Scan using ix_ssh_performance_time on seat_status_history h (actual time=0.015..0.177 rows=729 loops=1)
          Index Cond: (performance_id = 22)
          Buffers: shared hit=69
  Planning:
-   Buffers: shared hit=25
- Planning Time: 0.198 ms
- Execution Time: 0.454 ms
+   Buffers: shared hit=23
+ Planning Time: 0.203 ms
+ Execution Time: 0.464 ms
 (9 rows)
 
 === S2: every seat change made by the bookings of customer 17 (support desk: "what happened to my seats?")
@@ -61,62 +61,62 @@ DROP INDEX
 
                                                   QUERY PLAN                                                  
 --------------------------------------------------------------------------------------------------------------
- Gather Merge (actual time=22.867..25.406 rows=6 loops=1)
+ Gather Merge (actual time=25.850..27.587 rows=6 loops=1)
    Workers Planned: 2
    Workers Launched: 2
-   Buffers: shared hit=4100
-   ->  Sort (actual time=20.472..20.474 rows=2 loops=3)
+   Buffers: shared hit=4098
+   ->  Sort (actual time=22.057..22.060 rows=2 loops=3)
          Sort Key: h.changed_at
          Sort Method: quicksort  Memory: 25kB
-         Buffers: shared hit=4100
+         Buffers: shared hit=4098
          Worker 0:  Sort Method: quicksort  Memory: 25kB
          Worker 1:  Sort Method: quicksort  Memory: 25kB
-         ->  Hash Join (actual time=13.716..20.446 rows=2 loops=3)
+         ->  Hash Join (actual time=15.076..22.025 rows=2 loops=3)
                Hash Cond: (h.booking_id = b.booking_id)
                Buffers: shared hit=4022
-               ->  Parallel Seq Scan on seat_status_history h (actual time=0.006..14.684 rows=114766 loops=3)
-                     Buffers: shared hit=3883
-               ->  Hash (actual time=0.042..0.043 rows=1 loops=3)
+               ->  Parallel Seq Scan on seat_status_history h (actual time=0.006..13.388 rows=114766 loops=3)
+                     Buffers: shared hit=3884
+               ->  Hash (actual time=0.063..0.065 rows=1 loops=3)
                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
-                     Buffers: shared hit=39
-                     ->  Seq Scan on booking b (actual time=0.007..0.039 rows=1 loops=3)
+                     Buffers: shared hit=42
+                     ->  Seq Scan on booking b (actual time=0.008..0.059 rows=1 loops=3)
                            Filter: (customer_id = 17)
                            Rows Removed by Filter: 660
-                           Buffers: shared hit=39
+                           Buffers: shared hit=42
  Planning:
-   Buffers: shared hit=38
- Planning Time: 0.208 ms
- Execution Time: 25.431 ms
+   Buffers: shared hit=40 read=3
+ Planning Time: 0.206 ms
+ Execution Time: 27.617 ms
 (26 rows)
 
 ROLLBACK
 --- AFTER
                                                     QUERY PLAN                                                    
 ------------------------------------------------------------------------------------------------------------------
- Sort (actual time=0.086..0.087 rows=6 loops=1)
+ Sort (actual time=0.089..0.090 rows=6 loops=1)
    Sort Key: h.changed_at
    Sort Method: quicksort  Memory: 25kB
-   Buffers: shared hit=8 read=4
-   ->  Merge Join (actual time=0.081..0.083 rows=6 loops=1)
+   Buffers: shared hit=10 read=2
+   ->  Merge Join (actual time=0.082..0.084 rows=6 loops=1)
          Merge Cond: (b.booking_id = h.booking_id)
-         Buffers: shared hit=8 read=4
-         ->  Sort (actual time=0.026..0.026 rows=1 loops=1)
+         Buffers: shared hit=10 read=2
+         ->  Sort (actual time=0.024..0.025 rows=1 loops=1)
                Sort Key: b.booking_id
                Sort Method: quicksort  Memory: 25kB
                Buffers: shared hit=1 read=2
-               ->  Bitmap Heap Scan on booking b (actual time=0.022..0.022 rows=1 loops=1)
+               ->  Bitmap Heap Scan on booking b (actual time=0.020..0.020 rows=1 loops=1)
                      Recheck Cond: (customer_id = 17)
                      Heap Blocks: exact=1
                      Buffers: shared hit=1 read=2
-                     ->  Bitmap Index Scan on ix_booking_customer (actual time=0.017..0.017 rows=1 loops=1)
+                     ->  Bitmap Index Scan on ix_booking_customer (actual time=0.014..0.014 rows=1 loops=1)
                            Index Cond: (customer_id = 17)
                            Buffers: shared read=2
-         ->  Index Scan using ix_ssh_booking on seat_status_history h (actual time=0.017..0.039 rows=261 loops=1)
-               Buffers: shared hit=7 read=2
+         ->  Index Scan using ix_ssh_booking on seat_status_history h (actual time=0.016..0.040 rows=261 loops=1)
+               Buffers: shared hit=9
  Planning:
-   Buffers: shared hit=49 read=1
- Planning Time: 0.327 ms
- Execution Time: 0.110 ms
+   Buffers: shared hit=53 read=1
+ Planning Time: 0.353 ms
+ Execution Time: 0.116 ms
 (24 rows)
 
 === S3: seat changes per action on 20 November 2026 (Istanbul calendar day)
@@ -130,51 +130,51 @@ DROP INDEX
 
                                                      QUERY PLAN                                                     
 --------------------------------------------------------------------------------------------------------------------
- Finalize GroupAggregate (actual time=36.024..38.642 rows=3 loops=1)
+ Finalize GroupAggregate (actual time=39.010..40.711 rows=3 loops=1)
    Group Key: action
-   Buffers: shared hit=3961
-   ->  Gather Merge (actual time=36.016..38.632 rows=3 loops=1)
+   Buffers: shared hit=3960
+   ->  Gather Merge (actual time=38.996..40.698 rows=3 loops=1)
          Workers Planned: 2
          Workers Launched: 2
-         Buffers: shared hit=3961
-         ->  Partial GroupAggregate (actual time=33.025..33.026 rows=1 loops=3)
+         Buffers: shared hit=3960
+         ->  Partial GroupAggregate (actual time=34.622..34.626 rows=1 loops=3)
                Group Key: action
-               Buffers: shared hit=3961
-               ->  Sort (actual time=33.021..33.022 rows=5 loops=3)
+               Buffers: shared hit=3960
+               ->  Sort (actual time=34.617..34.618 rows=5 loops=3)
                      Sort Key: action
                      Sort Method: quicksort  Memory: 25kB
-                     Buffers: shared hit=3961
+                     Buffers: shared hit=3960
                      Worker 0:  Sort Method: quicksort  Memory: 25kB
                      Worker 1:  Sort Method: quicksort  Memory: 25kB
-                     ->  Parallel Seq Scan on seat_status_history h (actual time=22.485..32.990 rows=5 loops=3)
+                     ->  Parallel Seq Scan on seat_status_history h (actual time=23.743..34.581 rows=5 loops=3)
                            Filter: (((changed_at AT TIME ZONE 'Europe/Istanbul'::text))::date = '2026-11-20'::date)
                            Rows Removed by Filter: 114761
-                           Buffers: shared hit=3883
+                           Buffers: shared hit=3884
  Planning:
    Buffers: shared hit=4
- Planning Time: 0.142 ms
- Execution Time: 38.677 ms
+ Planning Time: 0.164 ms
+ Execution Time: 40.763 ms
 (24 rows)
 
 ROLLBACK
 --- AFTER
                                                     QUERY PLAN                                                     
 -------------------------------------------------------------------------------------------------------------------
- Sort (actual time=0.046..0.047 rows=3 loops=1)
+ Sort (actual time=0.028..0.028 rows=3 loops=1)
    Sort Key: action
    Sort Method: quicksort  Memory: 25kB
    Buffers: shared hit=4
-   ->  HashAggregate (actual time=0.041..0.042 rows=3 loops=1)
+   ->  HashAggregate (actual time=0.021..0.022 rows=3 loops=1)
          Group Key: action
          Batches: 1  Memory Usage: 24kB
          Buffers: shared hit=4
-         ->  Index Scan using ix_ssh_local_day on seat_status_history h (actual time=0.030..0.033 rows=15 loops=1)
+         ->  Index Scan using ix_ssh_local_day on seat_status_history h (actual time=0.009..0.011 rows=15 loops=1)
                Index Cond: (((changed_at AT TIME ZONE 'Europe/Istanbul'::text))::date = '2026-11-20'::date)
                Buffers: shared hit=4
  Planning:
-   Buffers: shared hit=21
- Planning Time: 0.169 ms
- Execution Time: 0.068 ms
+   Buffers: shared hit=20
+ Planning Time: 0.205 ms
+ Execution Time: 0.056 ms
 (15 rows)
 
 === N1: an available index that is NOT used — history of performances 10 and later (low selectivity)
@@ -185,56 +185,56 @@ ROLLBACK
 
                                                      QUERY PLAN                                                     
 --------------------------------------------------------------------------------------------------------------------
- Finalize GroupAggregate (actual time=32.283..34.721 rows=6 loops=1)
+ Finalize GroupAggregate (actual time=33.387..33.993 rows=6 loops=1)
    Group Key: action
-   Buffers: shared hit=3901
-   ->  Gather Merge (actual time=32.276..34.712 rows=14 loops=1)
+   Buffers: shared hit=3902
+   ->  Gather Merge (actual time=33.371..33.975 rows=14 loops=1)
          Workers Planned: 2
          Workers Launched: 2
-         Buffers: shared hit=3901
-         ->  Sort (actual time=28.437..28.438 rows=5 loops=3)
+         Buffers: shared hit=3902
+         ->  Sort (actual time=28.179..28.182 rows=5 loops=3)
                Sort Key: action
                Sort Method: quicksort  Memory: 25kB
-               Buffers: shared hit=3901
+               Buffers: shared hit=3902
                Worker 0:  Sort Method: quicksort  Memory: 25kB
                Worker 1:  Sort Method: quicksort  Memory: 25kB
-               ->  Partial HashAggregate (actual time=28.417..28.420 rows=5 loops=3)
+               ->  Partial HashAggregate (actual time=28.150..28.153 rows=5 loops=3)
                      Group Key: action
                      Batches: 1  Memory Usage: 24kB
-                     Buffers: shared hit=3883
+                     Buffers: shared hit=3884
                      Worker 0:  Batches: 1  Memory Usage: 24kB
                      Worker 1:  Batches: 1  Memory Usage: 24kB
-                     ->  Parallel Seq Scan on seat_status_history h (actual time=0.041..17.320 rows=106411 loops=3)
+                     ->  Parallel Seq Scan on seat_status_history h (actual time=0.040..17.028 rows=106411 loops=3)
                            Filter: (performance_id >= 10)
                            Rows Removed by Filter: 8356
-                           Buffers: shared hit=3883
+                           Buffers: shared hit=3884
  Planning:
    Buffers: shared hit=7
- Planning Time: 0.136 ms
- Execution Time: 34.748 ms
+ Planning Time: 0.277 ms
+ Execution Time: 34.046 ms
 (27 rows)
 
 --- the same filter for performances 1-3 (few rows): now the index is used
                                               QUERY PLAN                                               
 -------------------------------------------------------------------------------------------------------
- HashAggregate (actual time=1.449..1.451 rows=6 loops=1)
+ HashAggregate (actual time=1.523..1.525 rows=6 loops=1)
    Group Key: action
    Batches: 1  Memory Usage: 24kB
-   Buffers: shared hit=143
-   ->  Bitmap Heap Scan on seat_status_history h (actual time=0.195..0.766 rows=7888 loops=1)
+   Buffers: shared hit=144
+   ->  Bitmap Heap Scan on seat_status_history h (actual time=0.262..0.860 rows=7888 loops=1)
          Recheck Cond: (performance_id <= 3)
-         Heap Blocks: exact=92
-         Buffers: shared hit=143
-         ->  Bitmap Index Scan on ix_ssh_performance_time (actual time=0.183..0.183 rows=7888 loops=1)
+         Heap Blocks: exact=93
+         Buffers: shared hit=144
+         ->  Bitmap Index Scan on ix_ssh_performance_time (actual time=0.249..0.249 rows=7888 loops=1)
                Index Cond: (performance_id <= 3)
                Buffers: shared hit=51
  Planning:
    Buffers: shared hit=4
- Planning Time: 0.110 ms
- Execution Time: 1.472 ms
+ Planning Time: 0.164 ms
+ Execution Time: 1.558 ms
 (15 rows)
 
-=== N2: expression index on lower(email) is not used for a 300-row table
+=== N2: for comparison, an equality lookup on lower(email) uses the expression index even on a 4-page table
  customer_pages 
 ----------------
               4
@@ -242,13 +242,13 @@ ROLLBACK
 
                                            QUERY PLAN                                           
 ------------------------------------------------------------------------------------------------
- Index Scan using ix_customer_email_lower on customer (actual time=0.015..0.015 rows=0 loops=1)
+ Index Scan using ix_customer_email_lower on customer (actual time=0.010..0.010 rows=0 loops=1)
    Index Cond: (lower((email)::text) = 'ayse.yilmaz@gmail.com'::text)
-   Buffers: shared read=2
+   Buffers: shared hit=2
  Planning:
-   Buffers: shared hit=22 read=1
- Planning Time: 0.088 ms
- Execution Time: 0.020 ms
+   Buffers: shared hit=21 read=2
+ Planning Time: 0.136 ms
+ Execution Time: 0.016 ms
 (7 rows)
 
 === index sizes
@@ -256,7 +256,7 @@ ROLLBACK
 -------------------------+---------
  ix_ssh_performance_time | 18 MB
  seat_status_history_pk  | 7568 kB
- ix_ssh_local_day        | 3248 kB
+ ix_ssh_local_day        | 3232 kB
  ix_ssh_booking          | 64 kB
 (4 rows)
 
