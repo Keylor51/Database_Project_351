@@ -4,7 +4,7 @@ Scenario: S4 — Event Ticketing
 
 CMPE 351 · Project 03 · Yusuf Selim · PostgreSQL 16 / 17
 
-**Demo video:** _(link to the unlisted YouTube / Google Drive video goes here)_
+**Demo video (3 min):** https://drive.google.com/file/d/1UyP_gy89deMUIMkzTlfkbXtLwLh3ovaH/view?usp=drivesdk
 
 **Report:** [`docs/REPORT.pdf`](docs/REPORT.pdf) · **ER diagram:** [`docs/ER.pdf`](docs/ER.pdf)
 
