@@ -10,6 +10,7 @@
 
 BEGIN;
 SET LOCAL search_path = ticket;
+SET LOCAL client_min_messages = notice;   -- 00/06 set it to warning in the session
 
 CREATE TEMP TABLE sec_result (n serial, role text, action text, expected text, outcome text, ok boolean, message text);
 
@@ -149,5 +150,14 @@ FROM sec_result ORDER BY n;
 SELECT count(*) FILTER (WHERE ok) AS passed, count(*) FILTER (WHERE NOT ok) AS failed,
        count(DISTINCT role) AS roles_tested
 FROM sec_result;
+
+-- One summary line at the end of the Messages tab (pgAdmin shows only the last result, and the
+-- last statement is the ROLLBACK).
+DO $$
+DECLARE v_pass int; v_fail int;
+BEGIN
+    SELECT count(*) FILTER (WHERE ok), count(*) FILTER (WHERE NOT ok) INTO v_pass, v_fail FROM sec_result;
+    RAISE NOTICE 'SUMMARY  security tests: % passed, % failed', v_pass, v_fail;
+END $$;
 
 ROLLBACK;

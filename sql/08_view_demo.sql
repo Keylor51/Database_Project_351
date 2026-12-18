@@ -3,6 +3,7 @@
 -- Prints PASS lines (psql: on screen; pgAdmin: Messages tab).
 
 SET search_path = ticket;
+SET client_min_messages = notice;   -- 00/06 set it to warning in the session
 
 DO $$
 DECLARE

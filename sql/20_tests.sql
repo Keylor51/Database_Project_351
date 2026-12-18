@@ -784,4 +784,15 @@ SELECT count(*) FILTER (WHERE result = 'PASS') AS passed,
        count(DISTINCT rule) FILTER (WHERE rule LIKE 'BR%') AS business_rules_tested
 FROM test_result;
 
+-- One summary line at the end of the Messages tab (pgAdmin shows only the last result, and the
+-- last statement is the ROLLBACK).
+DO $$
+DECLARE v_pass int; v_fail int; v_rules int;
+BEGIN
+    SELECT count(*) FILTER (WHERE result = 'PASS'), count(*) FILTER (WHERE result = 'FAIL'),
+           count(DISTINCT rule) FILTER (WHERE rule LIKE 'BR%')
+      INTO v_pass, v_fail, v_rules FROM test_result;
+    RAISE NOTICE 'SUMMARY  business-rule tests: % passed, % failed, % business rules tested', v_pass, v_fail, v_rules;
+END $$;
+
 ROLLBACK;
