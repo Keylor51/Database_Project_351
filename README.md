@@ -4,7 +4,7 @@ Scenario: S4 — Event Ticketing
 
 CMPE 351 · Project 03 · Yusuf Selim · PostgreSQL 16 / 17
 
-**Demo video (3 min):** https://drive.google.com/file/d/1UyP_gy89deMUIMkzTlfkbXtLwLh3ovaH/view?usp=drivesdk
+**Demo video (5 min, pgAdmin 4 + PostgreSQL 17):** https://drive.google.com/file/d/1LTn1UgquDCmqHHd8yh_vkbCyLSwvn0Gk/view?usp=sharing
 
 **Report:** [`docs/REPORT.pdf`](docs/REPORT.pdf) · **ER diagram:** [`docs/ER.pdf`](docs/ER.pdf)
 

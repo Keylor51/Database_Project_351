@@ -368,7 +368,7 @@ demonstrations, and bonus checks. **Bonus features:**
 **Gemini** was used to read the project rules and plan the milestones. **Claude** (Anthropic) was
 used, step by step at the author's request, to write the SQL scripts, the data generator, the
 test, experiment and measurement scripts, the documents and this report, and to produce the demo
-video: it ran the commands on PostgreSQL 16 and rendered their real terminal output into the video
-(no narration). Every script was run on PostgreSQL 16: build, 48 data checks, 21 query counts,
+video: it built the database and ran both test files in pgAdmin 4 on PostgreSQL 17 on the
+author's computer and recorded the screen (no narration). Every script was run on PostgreSQL 16: build, 48 data checks, 21 query counts,
 54 + 38 tests, measurements, and both sessions of every experiment. The results in this report are
 copied from those runs. The author directed the work and is responsible for the submission.
